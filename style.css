@@ -1,0 +1,788 @@
+/* COSMO FARM — верстка по Figma. Только HTML и CSS.
+   Все координаты в единицах исходного фрейма; --u масштабируется от ширины окна. */
+:root {
+  color-scheme: dark;
+  --background: #060509;
+  --blue: #b8dbf3;
+  --lilac: #dacdfb;
+  --mint: #abf0d8;
+  --border: rgba(219, 218, 228, .85);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { margin: 0; scroll-behavior: smooth; background: var(--background); }
+body { margin: 0; background: var(--background); color: var(--blue); font-family: monospace; }
+main { width: 100%; container-type: inline-size; }
+.scene { --u: calc(100cqw / 1280); position: relative; width: 100%; height: calc(var(--u) * 832); overflow: hidden; isolation: isolate; }
+.item { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); margin: 0; }
+.frame { border: max(1px, calc(var(--u) * 1.5)) solid var(--border); pointer-events: none; }
+.line { background: #dbdae4; pointer-events: none; }
+.art { display: grid; place-items: start; }
+.art img, .art picture { display: block; width: 100%; }
+.art img { height: auto; user-select: none; -webkit-user-drag: none; }
+.art picture img { width: 100%; }
+.fruit img, .geometry img, .word img { transition: transform .32s ease; transform-origin: center; }
+.fruit:hover img, .geometry:hover img, .word:hover img { transform: scale(1.08); }
+.mobile-only { display: none; }
+.produce .frame { border-color: rgba(228,228,239,.86); }
+.marquee { pointer-events: auto; overflow: hidden; }
+.marquee-window { position: absolute; inset: 0; overflow: hidden; }
+.marquee-track { position: absolute; top: 50%; left: calc(var(--u) * var(--inset)); display: flex; align-items: center; width: max-content; transform: translateY(-50%); animation: none; }
+.marquee-cell { display: grid; place-items: start; flex: 0 0 calc(var(--u) * var(--step)); }
+.marquee-cell img { display: block; width: calc(var(--u) * var(--sprite)); height: auto; transition: transform .25s ease; }
+.marquee-cell:hover img { transform: scale(1.1); }
+.wall { border: max(1px, calc(3 * var(--u))) solid var(--wall-color); }
+.wall::before { content: ''; position: absolute; inset: calc(var(--u) * 7); border: max(1px,calc(1.6 * var(--u))) solid var(--wall-color); }
+.pellet { background: var(--pellet-color); }
+.credit { overflow: hidden; }
+.credit img { display: block; height: 100%; width: auto; max-width: none; }
+
+/* 1280 × 832 — desktop */
+#hero-border { --x: 21; --y: 21; --w: 1238; --h: 790;  }
+#hero-divider { --x: 21; --y: 408; --w: 1238; --h: 1.5;  }
+#hero-grid-divider { --x: 405; --y: 409; --w: 1.5; --h: 402;  }
+#brand-cosmo { --x: 64; --y: 70.4; --w: 1151; --h: 207;  }
+#brand-farm { --x: 1045; --y: 306; --w: 186; --h: 42;  }
+#hero-apple { --x: 138.84; --y: 424.68; --w: 148.324; --h: 159.311;  }
+#hero-pear { --x: 138.84; --y: 617.41; --w: 148.324; --h: 159.311;  }
+#hero-extra-border { --x: 0; --y: 0; --w: 0; --h: 0;  }
+#triangle-1 { --x: 498.83; --y: 427.5; --w: 97; --h: 97; --delay: 0.00s; }
+#triangle-2 { --x: 498.83; --y: 561.5; --w: 97; --h: 97; --delay: 0.15s; }
+#triangle-3 { --x: 498.83; --y: 695.5; --w: 97; --h: 97; --delay: 0.30s; }
+#circle-1 { --x: 783.5; --y: 427.5; --w: 97; --h: 97; --delay: 0.20s; }
+#circle-2 { --x: 783.5; --y: 561.5; --w: 97; --h: 97; --delay: 0.35s; }
+#circle-3 { --x: 783.5; --y: 695.5; --w: 97; --h: 97; --delay: 0.50s; }
+#square-1 { --x: 1068.17; --y: 427.5; --w: 97; --h: 97; --delay: 0.40s; }
+#square-2 { --x: 1068.17; --y: 561.5; --w: 97; --h: 97; --delay: 0.55s; }
+#square-3 { --x: 1068.17; --y: 695.5; --w: 97; --h: 97; --delay: 0.70s; }
+#hero-big-apple { --x: 0; --y: 0; --w: 0; --h: 0;  }
+#produce-border { --x: 21; --y: 21; --w: 1238; --h: 561;  }
+#produce-big-apple { --x: 90; --y: 57; --w: 476; --h: 476;  }
+#word-apple-1 { --x: 640; --y: 159.5; --w: 283; --h: 59;  }
+#word-pear-1 { --x: 947; --y: 273.75; --w: 224; --h: 54;  }
+#word-fig-1 { --x: 598; --y: 434.75; --w: 245; --h: 54;  }
+#word-apple-2 { --x: 0; --y: 0; --w: 0; --h: 0;  }
+#word-pear-2 { --x: 0; --y: 0; --w: 0; --h: 0;  }
+#word-fig-2 { --x: 0; --y: 0; --w: 0; --h: 0;  }
+#fruit-band { --x: 21; --y: 591; --w: 1238; --h: 118; --step: 88.4286; --sprite: 78; --inset: 49; --cycle: 3; }
+#arrow-band { --x: 21; --y: 716; --w: 1238; --h: 95; --step: 103.1667; --sprite: 53; --inset: 25.0833; --cycle: 2; }
+#maze-border { --x: 21; --y: 21; --w: 1238; --h: 790;  }
+#wall-1 { --x: 63; --y: 56; --w: 212.336; --h: 100; --wall-color: var(--blue); }
+#wall-2 { --x: 376.89; --y: 56; --w: 212.336; --h: 100; --wall-color: var(--lilac); }
+#wall-3 { --x: 690.78; --y: 56; --w: 212.336; --h: 100; --wall-color: var(--mint); }
+#wall-4 { --x: 1004.66; --y: 56; --w: 212.336; --h: 100; --wall-color: var(--blue); }
+#wall-5 { --x: 93; --y: 274; --w: 230.8; --h: 60; --wall-color: var(--blue); }
+#wall-6 { --x: 489.98; --y: 274; --w: 288.5; --h: 60; --wall-color: var(--lilac); }
+#wall-7 { --x: 928.5; --y: 274; --w: 230.8; --h: 60; --wall-color: var(--mint); }
+#wall-8 { --x: 132.24; --y: 450; --w: 207.72; --h: 58; --wall-color: var(--blue); }
+#wall-9 { --x: 443.82; --y: 450; --w: 311.58; --h: 58; --wall-color: var(--mint); }
+#wall-10 { --x: 882.34; --y: 450; --w: 253.88; --h: 58; --wall-color: var(--lilac); }
+#wall-11 { --x: 0; --y: 0; --w: 0; --h: 0; --wall-color: var(--mint); }
+#wall-12 { --x: 0; --y: 0; --w: 0; --h: 0; --wall-color: var(--lilac); }
+#pellet-0-0 { --x: 86; --y: 230; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-0-1 { --x: 155; --y: 230; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-0-2 { --x: 362; --y: 230; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-0-3 { --x: 431; --y: 230; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-0-4 { --x: 638; --y: 230; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-0-5 { --x: 707; --y: 230; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-0-6 { --x: 914; --y: 230; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-0-7 { --x: 983; --y: 230; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-0-8 { --x: 1190; --y: 230; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-1-0 { --x: 86; --y: 369; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-1-1 { --x: 155; --y: 369; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-1-2 { --x: 362; --y: 369; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-1-3 { --x: 431; --y: 369; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-1-4 { --x: 638; --y: 369; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-1-5 { --x: 707; --y: 369; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-1-6 { --x: 914; --y: 369; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-1-7 { --x: 983; --y: 369; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-1-8 { --x: 1190; --y: 369; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-2-0 { --x: 86; --y: 428; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-2-1 { --x: 155; --y: 428; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-2-2 { --x: 362; --y: 428; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-2-3 { --x: 431; --y: 428; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-2-4 { --x: 638; --y: 428; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-2-5 { --x: 707; --y: 428; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-2-6 { --x: 914; --y: 428; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-2-7 { --x: 983; --y: 428; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-2-8 { --x: 1190; --y: 428; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-3-0 { --x: 86; --y: 556; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-3-1 { --x: 155; --y: 556; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-3-2 { --x: 362; --y: 556; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-3-3 { --x: 431; --y: 556; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-3-4 { --x: 638; --y: 556; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-3-5 { --x: 707; --y: 556; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-3-6 { --x: 914; --y: 556; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-3-7 { --x: 983; --y: 556; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-3-8 { --x: 1190; --y: 556; --w: 4.3; --h: 4.3; --pellet-color: var(--blue); }
+#pellet-4-0 { --x: 86; --y: 624; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-4-1 { --x: 155; --y: 624; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-4-2 { --x: 362; --y: 624; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-4-3 { --x: 431; --y: 624; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-4-4 { --x: 638; --y: 624; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-4-5 { --x: 707; --y: 624; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-4-6 { --x: 914; --y: 624; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-4-7 { --x: 983; --y: 624; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#pellet-4-8 { --x: 1190; --y: 624; --w: 4.3; --h: 4.3; --pellet-color: var(--mint); }
+#arcade-fruit-1 { --x: 155; --y: 181; --w: 78; --h: 78;  }
+#arcade-fruit-2 { --x: 956; --y: 181; --w: 78; --h: 78;  }
+#arcade-fruit-3 { --x: 797; --y: 356; --w: 78; --h: 78;  }
+#arcade-fruit-4 { --x: 357; --y: 356; --w: 78; --h: 78;  }
+#arcade-fruit-5 { --x: 1048; --y: 358; --w: 78; --h: 78;  }
+#arcade-fruit-6 { --x: 634; --y: 553; --w: 78; --h: 78;  }
+#pacman { --x: 513.06; --y: 171; --w: 98; --h: 98;  }
+#credit { --x: 41; --y: 758.5; --w: 1198; --h: 34;  }
+
+/* 1024 × 768 — tablet */
+@media (max-width: 1100px) {
+  .scene { --u: calc(100cqw / 1024); height: calc(var(--u) * 768); }
+  #hero-border { --x: 21; --y: 21; --w: 982; --h: 726;  }
+  #hero-divider { --x: 21; --y: 376; --w: 982; --h: 1.5;  }
+  #hero-grid-divider { --x: 325; --y: 377; --w: 1.5; --h: 370;  }
+  #brand-cosmo { --x: 64; --y: 65.6; --w: 892.13; --h: 160.51;  }
+  #brand-farm { --x: 810; --y: 249; --w: 155; --h: 35;  }
+  #hero-apple { --x: 104.84; --y: 393.32; --w: 136.321; --h: 146.419;  }
+  #hero-pear { --x: 104.84; --y: 569.07; --w: 136.321; --h: 146.419;  }
+  #triangle-1 { --x: 391.75; --y: 392.42; --w: 92.5; --h: 92.5;  }
+  #triangle-2 { --x: 391.75; --y: 515.753; --w: 92.5; --h: 92.5;  }
+  #triangle-3 { --x: 391.75; --y: 639.086; --w: 92.5; --h: 92.5;  }
+  #circle-1 { --x: 617.75; --y: 392.42; --w: 92.5; --h: 92.5;  }
+  #circle-2 { --x: 617.75; --y: 515.753; --w: 92.5; --h: 92.5;  }
+  #circle-3 { --x: 617.75; --y: 639.086; --w: 92.5; --h: 92.5;  }
+  #square-1 { --x: 843.75; --y: 392.42; --w: 92.5; --h: 92.5;  }
+  #square-2 { --x: 843.75; --y: 515.753; --w: 92.5; --h: 92.5;  }
+  #square-3 { --x: 843.75; --y: 639.086; --w: 92.5; --h: 92.5;  }
+  #produce-border { --x: 21; --y: 21; --w: 982; --h: 537;  }
+  #produce-big-apple { --x: 80; --y: 70; --w: 407; --h: 407;  }
+  #word-apple-1 { --x: 548; --y: 161.3; --w: 222.36; --h: 46.36;  }
+  #word-pear-1 { --x: 729; --y: 286; --w: 179.79; --h: 43.34;  }
+  #word-fig-1 { --x: 548; --y: 405.8; --w: 193.42; --h: 42.63;  }
+  #fruit-band { --x: 21; --y: 565; --w: 982; --h: 92; --step: 70.1429; --sprite: 72; --inset: 34.1429; --cycle: 3; }
+  #arrow-band { --x: 21; --y: 664; --w: 982; --h: 83; --step: 98.2; --sprite: 53; --inset: 22.6; --cycle: 2; }
+  #maze-border { --x: 21; --y: 21; --w: 982; --h: 726;  }
+  #wall-1 { --x: 63; --y: 56; --w: 165.232; --h: 100;  }
+  #wall-2 { --x: 307.26; --y: 56; --w: 165.232; --h: 100;  }
+  #wall-3 { --x: 551.51; --y: 56; --w: 165.232; --h: 100;  }
+  #wall-4 { --x: 795.77; --y: 56; --w: 165.232; --h: 100;  }
+  #wall-5 { --x: 93; --y: 274; --w: 179.6; --h: 60;  }
+  #wall-6 { --x: 395.26; --y: 274; --w: 224.5; --h: 60;  }
+  #wall-7 { --x: 736.5; --y: 274; --w: 179.6; --h: 60;  }
+  #wall-8 { --x: 116.88; --y: 450; --w: 161.64; --h: 58;  }
+  #wall-9 { --x: 359.34; --y: 450; --w: 242.46; --h: 58;  }
+  #wall-10 { --x: 700.58; --y: 450; --w: 197.56; --h: 58;  }
+  #pellet-0-0 { --x: 86; --y: 230; --w: 4.3; --h: 4.3;  }
+  #pellet-0-1 { --x: 139; --y: 230; --w: 4.3; --h: 4.3;  }
+  #pellet-0-2 { --x: 298; --y: 230; --w: 4.3; --h: 4.3;  }
+  #pellet-0-3 { --x: 351; --y: 230; --w: 4.3; --h: 4.3;  }
+  #pellet-0-4 { --x: 510; --y: 230; --w: 4.3; --h: 4.3;  }
+  #pellet-0-5 { --x: 563; --y: 230; --w: 4.3; --h: 4.3;  }
+  #pellet-0-6 { --x: 722; --y: 230; --w: 4.3; --h: 4.3;  }
+  #pellet-0-7 { --x: 775; --y: 230; --w: 4.3; --h: 4.3;  }
+  #pellet-0-8 { --x: 934; --y: 230; --w: 4.3; --h: 4.3;  }
+  #pellet-1-0 { --x: 86; --y: 369; --w: 4.3; --h: 4.3;  }
+  #pellet-1-1 { --x: 139; --y: 369; --w: 4.3; --h: 4.3;  }
+  #pellet-1-2 { --x: 298; --y: 369; --w: 4.3; --h: 4.3;  }
+  #pellet-1-3 { --x: 351; --y: 369; --w: 4.3; --h: 4.3;  }
+  #pellet-1-4 { --x: 510; --y: 369; --w: 4.3; --h: 4.3;  }
+  #pellet-1-5 { --x: 563; --y: 369; --w: 4.3; --h: 4.3;  }
+  #pellet-1-6 { --x: 722; --y: 369; --w: 4.3; --h: 4.3;  }
+  #pellet-1-7 { --x: 775; --y: 369; --w: 4.3; --h: 4.3;  }
+  #pellet-1-8 { --x: 934; --y: 369; --w: 4.3; --h: 4.3;  }
+  #pellet-2-0 { --x: 86; --y: 428; --w: 4.3; --h: 4.3;  }
+  #pellet-2-1 { --x: 139; --y: 428; --w: 4.3; --h: 4.3;  }
+  #pellet-2-2 { --x: 298; --y: 428; --w: 4.3; --h: 4.3;  }
+  #pellet-2-3 { --x: 351; --y: 428; --w: 4.3; --h: 4.3;  }
+  #pellet-2-4 { --x: 510; --y: 428; --w: 4.3; --h: 4.3;  }
+  #pellet-2-5 { --x: 563; --y: 428; --w: 4.3; --h: 4.3;  }
+  #pellet-2-6 { --x: 722; --y: 428; --w: 4.3; --h: 4.3;  }
+  #pellet-2-7 { --x: 775; --y: 428; --w: 4.3; --h: 4.3;  }
+  #pellet-2-8 { --x: 934; --y: 428; --w: 4.3; --h: 4.3;  }
+  #pellet-3-0 { --x: 86; --y: 556; --w: 4.3; --h: 4.3;  }
+  #pellet-3-1 { --x: 139; --y: 556; --w: 4.3; --h: 4.3;  }
+  #pellet-3-2 { --x: 298; --y: 556; --w: 4.3; --h: 4.3;  }
+  #pellet-3-3 { --x: 351; --y: 556; --w: 4.3; --h: 4.3;  }
+  #pellet-3-4 { --x: 510; --y: 556; --w: 4.3; --h: 4.3;  }
+  #pellet-3-5 { --x: 563; --y: 556; --w: 4.3; --h: 4.3;  }
+  #pellet-3-6 { --x: 722; --y: 556; --w: 4.3; --h: 4.3;  }
+  #pellet-3-7 { --x: 775; --y: 556; --w: 4.3; --h: 4.3;  }
+  #pellet-3-8 { --x: 934; --y: 556; --w: 4.3; --h: 4.3;  }
+  #pellet-4-0 { --x: 86; --y: 624; --w: 4.3; --h: 4.3;  }
+  #pellet-4-1 { --x: 139; --y: 624; --w: 4.3; --h: 4.3;  }
+  #pellet-4-2 { --x: 298; --y: 624; --w: 4.3; --h: 4.3;  }
+  #pellet-4-3 { --x: 351; --y: 624; --w: 4.3; --h: 4.3;  }
+  #pellet-4-4 { --x: 510; --y: 624; --w: 4.3; --h: 4.3;  }
+  #pellet-4-5 { --x: 563; --y: 624; --w: 4.3; --h: 4.3;  }
+  #pellet-4-6 { --x: 722; --y: 624; --w: 4.3; --h: 4.3;  }
+  #pellet-4-7 { --x: 775; --y: 624; --w: 4.3; --h: 4.3;  }
+  #pellet-4-8 { --x: 934; --y: 624; --w: 4.3; --h: 4.3;  }
+  #arcade-fruit-1 { --x: 127; --y: 181; --w: 72; --h: 72;  }
+  #arcade-fruit-2 { --x: 750.96; --y: 182.5; --w: 72; --h: 72;  }
+  #arcade-fruit-3 { --x: 615; --y: 371; --w: 72; --h: 72;  }
+  #arcade-fruit-4 { --x: 266.04; --y: 370.5; --w: 72; --h: 72;  }
+  #arcade-fruit-5 { --x: 867; --y: 371; --w: 72; --h: 72;  }
+  #arcade-fruit-6 { --x: 503; --y: 552; --w: 72; --h: 72;  }
+  #pacman { --x: 413.22; --y: 171; --w: 88; --h: 88;  }
+  #credit { --x: 35; --y: 693.5; --w: 926; --h: 34;  }
+}
+
+/* 402 × 874 — mobile. Первый экран разделен на две сцены, как в Figma. */
+@media (max-width: 640px) {
+  .scene { --u: calc(100cqw / 402); height: calc(var(--u) * 874); }
+  .hero { height: calc(var(--u) * 1748); }
+  .arcade { height: calc(var(--u) * 732); }
+  .mobile-only { display: block; }
+  .desktop-only { display: none; }
+  .wall { border-width: max(1px, calc(2 * var(--u))); }
+  .wall::before { inset: calc(5 * var(--u)); border-width: max(1px, var(--u)); }
+  #hero-border { --x: 11; --y: 11; --w: 380; --h: 852;  }
+  #hero-divider { --x: 11; --y: 291; --w: 380; --h: 1.5;  }
+  #brand-cosmo { --x: 28; --y: 81; --w: 341.4; --h: 61.4;  }
+  #brand-farm { --x: 246; --y: 191; --w: 108.5; --h: 24.5;  }
+  #hero-apple { --x: 103; --y: 365; --w: 194; --h: 203;  }
+  #hero-pear { --x: 98; --y: 610; --w: 203; --h: 220;  }
+  #hero-extra-border { --x: 11; --y: 885; --w: 380; --h: 852;  }
+  #triangle-1 { --x: 49; --y: 917; --w: 55; --h: 55;  }
+  #triangle-2 { --x: 49; --y: 1032; --w: 55; --h: 55;  }
+  #triangle-3 { --x: 49; --y: 1147; --w: 55; --h: 55;  }
+  #circle-1 { --x: 169; --y: 917; --w: 55; --h: 55;  }
+  #circle-2 { --x: 169; --y: 1032; --w: 55; --h: 55;  }
+  #circle-3 { --x: 173; --y: 1147; --w: 55; --h: 55;  }
+  #square-1 { --x: 297; --y: 917; --w: 55; --h: 55;  }
+  #square-2 { --x: 297; --y: 1032; --w: 55; --h: 55;  }
+  #square-3 { --x: 297; --y: 1147; --w: 55; --h: 55;  }
+  #hero-big-apple { --x: 45; --y: 1289; --w: 310; --h: 349;  }
+  #produce-border { --x: 11; --y: 11; --w: 380; --h: 625;  }
+  #word-apple-1 { --x: 48; --y: 79; --w: 104.44; --h: 21.77;  }
+  #word-pear-1 { --x: 161; --y: 204; --w: 85.47; --h: 20.61;  }
+  #word-fig-1 { --x: 258; --y: 111; --w: 93.49; --h: 20.61;  }
+  #word-apple-2 { --x: 233; --y: 412; --w: 104.44; --h: 21.77;  }
+  #word-pear-2 { --x: 49; --y: 539; --w: 85.47; --h: 20.61;  }
+  #word-fig-2 { --x: -14; --y: 331; --w: 93.49; --h: 20.61;  }
+  #fruit-band { --x: 11; --y: 643; --w: 380; --h: 89; --step: 54.2857; --sprite: 57; --inset: 25.7857; --cycle: 3; }
+  #arrow-band { --x: 11; --y: 739; --w: 380; --h: 124; --step: 76; --sprite: 46; --inset: 15; --cycle: 2; }
+  #maze-border { --x: 11; --y: 11; --w: 380; --h: 709;  }
+  #wall-1 { --x: 24; --y: 38; --w: 70; --h: 45;  }
+  #wall-1 { --wall-color: var(--blue); }
+  #wall-2 { --x: 118.67; --y: 38; --w: 70; --h: 45;  }
+  #wall-2 { --wall-color: var(--lilac); }
+  #wall-3 { --x: 213.33; --y: 38; --w: 70; --h: 45;  }
+  #wall-3 { --wall-color: var(--mint); }
+  #wall-4 { --x: 308; --y: 38; --w: 70; --h: 45;  }
+  #wall-4 { --wall-color: var(--blue); }
+  #wall-5 { --x: 28; --y: 180; --w: 96; --h: 34;  }
+  #wall-5 { --wall-color: var(--blue); }
+  #wall-6 { --x: 156; --y: 180; --w: 82; --h: 34;  }
+  #wall-6 { --wall-color: var(--mint); }
+  #wall-7 { --x: 271; --y: 180; --w: 89; --h: 34;  }
+  #wall-7 { --wall-color: var(--lilac); }
+  #wall-8 { --x: 57; --y: 325; --w: 112; --h: 35;  }
+  #wall-8 { --wall-color: var(--lilac); }
+  #wall-9 { --x: 201; --y: 325; --w: 120; --h: 35;  }
+  #wall-9 { --wall-color: var(--blue); }
+  #wall-10 { --x: 36; --y: 463; --w: 65; --h: 50;  }
+  #wall-10 { --wall-color: var(--blue); }
+  #wall-11 { --x: 142; --y: 452; --w: 94; --h: 46;  }
+  #wall-11 { --wall-color: var(--mint); }
+  #wall-12 { --x: 289; --y: 463; --w: 65; --h: 50;  }
+  #wall-12 { --wall-color: var(--lilac); }
+  #pellet-0-0 { --x: 36.0; --y: 161; --w: 3.8; --h: 3.8;  }
+  #pellet-0-0 { --pellet-color: var(--blue); }
+  #pellet-0-1 { --x: 76.75; --y: 161; --w: 3.8; --h: 3.8;  }
+  #pellet-0-1 { --pellet-color: var(--blue); }
+  #pellet-0-2 { --x: 117.5; --y: 161; --w: 3.8; --h: 3.8;  }
+  #pellet-0-2 { --pellet-color: var(--blue); }
+  #pellet-0-3 { --x: 158.25; --y: 161; --w: 3.8; --h: 3.8;  }
+  #pellet-0-3 { --pellet-color: var(--blue); }
+  #pellet-0-4 { --x: 199.0; --y: 161; --w: 3.8; --h: 3.8;  }
+  #pellet-0-4 { --pellet-color: var(--blue); }
+  #pellet-0-5 { --x: 239.75; --y: 161; --w: 3.8; --h: 3.8;  }
+  #pellet-0-5 { --pellet-color: var(--blue); }
+  #pellet-0-6 { --x: 280.5; --y: 161; --w: 3.8; --h: 3.8;  }
+  #pellet-0-6 { --pellet-color: var(--blue); }
+  #pellet-0-7 { --x: 321.25; --y: 161; --w: 3.8; --h: 3.8;  }
+  #pellet-0-7 { --pellet-color: var(--blue); }
+  #pellet-0-8 { --x: 362.0; --y: 161; --w: 3.8; --h: 3.8;  }
+  #pellet-0-8 { --pellet-color: var(--blue); }
+  #pellet-1-0 { --x: 36.0; --y: 295; --w: 3.8; --h: 3.8;  }
+  #pellet-1-0 { --pellet-color: var(--mint); }
+  #pellet-1-1 { --x: 76.75; --y: 295; --w: 3.8; --h: 3.8;  }
+  #pellet-1-1 { --pellet-color: var(--mint); }
+  #pellet-1-2 { --x: 117.5; --y: 295; --w: 3.8; --h: 3.8;  }
+  #pellet-1-2 { --pellet-color: var(--mint); }
+  #pellet-1-3 { --x: 158.25; --y: 295; --w: 3.8; --h: 3.8;  }
+  #pellet-1-3 { --pellet-color: var(--mint); }
+  #pellet-1-4 { --x: 199.0; --y: 295; --w: 3.8; --h: 3.8;  }
+  #pellet-1-4 { --pellet-color: var(--mint); }
+  #pellet-1-5 { --x: 239.75; --y: 295; --w: 3.8; --h: 3.8;  }
+  #pellet-1-5 { --pellet-color: var(--mint); }
+  #pellet-1-6 { --x: 280.5; --y: 295; --w: 3.8; --h: 3.8;  }
+  #pellet-1-6 { --pellet-color: var(--mint); }
+  #pellet-1-7 { --x: 321.25; --y: 295; --w: 3.8; --h: 3.8;  }
+  #pellet-1-7 { --pellet-color: var(--mint); }
+  #pellet-1-8 { --x: 362.0; --y: 295; --w: 3.8; --h: 3.8;  }
+  #pellet-1-8 { --pellet-color: var(--mint); }
+  #pellet-2-0 { --x: 36.0; --y: 439; --w: 3.8; --h: 3.8;  }
+  #pellet-2-0 { --pellet-color: var(--blue); }
+  #pellet-2-1 { --x: 76.75; --y: 439; --w: 3.8; --h: 3.8;  }
+  #pellet-2-1 { --pellet-color: var(--blue); }
+  #pellet-2-2 { --x: 117.5; --y: 439; --w: 3.8; --h: 3.8;  }
+  #pellet-2-2 { --pellet-color: var(--blue); }
+  #pellet-2-3 { --x: 158.25; --y: 439; --w: 3.8; --h: 3.8;  }
+  #pellet-2-3 { --pellet-color: var(--blue); }
+  #pellet-2-4 { --x: 199.0; --y: 439; --w: 3.8; --h: 3.8;  }
+  #pellet-2-4 { --pellet-color: var(--blue); }
+  #pellet-2-5 { --x: 239.75; --y: 439; --w: 3.8; --h: 3.8;  }
+  #pellet-2-5 { --pellet-color: var(--blue); }
+  #pellet-2-6 { --x: 280.5; --y: 439; --w: 3.8; --h: 3.8;  }
+  #pellet-2-6 { --pellet-color: var(--blue); }
+  #pellet-2-7 { --x: 321.25; --y: 439; --w: 3.8; --h: 3.8;  }
+  #pellet-2-7 { --pellet-color: var(--blue); }
+  #pellet-2-8 { --x: 362.0; --y: 439; --w: 3.8; --h: 3.8;  }
+  #pellet-2-8 { --pellet-color: var(--blue); }
+  #pellet-3-0 { --x: 36.0; --y: 550; --w: 3.8; --h: 3.8;  }
+  #pellet-3-0 { --pellet-color: var(--mint); }
+  #pellet-3-1 { --x: 76.75; --y: 550; --w: 3.8; --h: 3.8;  }
+  #pellet-3-1 { --pellet-color: var(--mint); }
+  #pellet-3-2 { --x: 117.5; --y: 550; --w: 3.8; --h: 3.8;  }
+  #pellet-3-2 { --pellet-color: var(--mint); }
+  #pellet-3-3 { --x: 158.25; --y: 550; --w: 3.8; --h: 3.8;  }
+  #pellet-3-3 { --pellet-color: var(--mint); }
+  #pellet-3-4 { --x: 199.0; --y: 550; --w: 3.8; --h: 3.8;  }
+  #pellet-3-4 { --pellet-color: var(--mint); }
+  #pellet-3-5 { --x: 239.75; --y: 550; --w: 3.8; --h: 3.8;  }
+  #pellet-3-5 { --pellet-color: var(--mint); }
+  #pellet-3-6 { --x: 280.5; --y: 550; --w: 3.8; --h: 3.8;  }
+  #pellet-3-6 { --pellet-color: var(--mint); }
+  #pellet-3-7 { --x: 321.25; --y: 550; --w: 3.8; --h: 3.8;  }
+  #pellet-3-7 { --pellet-color: var(--mint); }
+  #pellet-3-8 { --x: 362.0; --y: 550; --w: 3.8; --h: 3.8;  }
+  #pellet-3-8 { --pellet-color: var(--mint); }
+  #pellet-4-0 { --x: 36.0; --y: 650; --w: 3.8; --h: 3.8;  }
+  #pellet-4-0 { --pellet-color: var(--blue); }
+  #pellet-4-1 { --x: 76.75; --y: 650; --w: 3.8; --h: 3.8;  }
+  #pellet-4-1 { --pellet-color: var(--blue); }
+  #pellet-4-2 { --x: 117.5; --y: 650; --w: 3.8; --h: 3.8;  }
+  #pellet-4-2 { --pellet-color: var(--blue); }
+  #pellet-4-3 { --x: 158.25; --y: 650; --w: 3.8; --h: 3.8;  }
+  #pellet-4-3 { --pellet-color: var(--blue); }
+  #pellet-4-4 { --x: 199.0; --y: 650; --w: 3.8; --h: 3.8;  }
+  #pellet-4-4 { --pellet-color: var(--blue); }
+  #pellet-4-5 { --x: 239.75; --y: 650; --w: 3.8; --h: 3.8;  }
+  #pellet-4-5 { --pellet-color: var(--blue); }
+  #pellet-4-6 { --x: 280.5; --y: 650; --w: 3.8; --h: 3.8;  }
+  #pellet-4-6 { --pellet-color: var(--blue); }
+  #pellet-4-7 { --x: 321.25; --y: 650; --w: 3.8; --h: 3.8;  }
+  #pellet-4-7 { --pellet-color: var(--blue); }
+  #pellet-4-8 { --x: 362.0; --y: 650; --w: 3.8; --h: 3.8;  }
+  #pellet-4-8 { --pellet-color: var(--blue); }
+  #arcade-fruit-1 { --x: 57; --y: 107; --w: 57; --h: 57;  }
+  #arcade-fruit-2 { --x: 293; --y: 107; --w: 57; --h: 57;  }
+  #arcade-fruit-3 { --x: 201; --y: 235; --w: 57; --h: 57;  }
+  #arcade-fruit-4 { --x: 54; --y: 382; --w: 57; --h: 57;  }
+  #arcade-fruit-5 { --x: 303; --y: 382; --w: 57; --h: 57;  }
+  #arcade-fruit-6 { --x: 251; --y: 533; --w: 57; --h: 57;  }
+  #pacman { --x: 159; --y: 103; --w: 72; --h: 72;  }
+  #credit { --x: 24; --y: 687.7; --w: 354; --h: 23;  }
+}
+
+/* Уважение к системной настройке уменьшенного движения. */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .word, .word img { animation: none !important; transform: none !important; opacity: 1 !important; filter: none !important; }
+
+
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Края бегущих строк совпадают с отступами оригинальных фреймов. */
+.marquee-window { inset-inline: calc(var(--u) * var(--inset)); }
+.marquee-track { left: 0; }
+
+/* ================================================================
+   ANIMATION 2.0 — CSS only, shared by all layouts
+   ================================================================ */
+/* A complete selection cycle: the three columns have independent phases. */
+.geometry { position: absolute; }
+.geometry .geometry-fill { position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  animation: geometry-select 3.6s steps(1, end) infinite; animation-delay: var(--phase); }
+.geometry:hover img { transform: none; }
+@keyframes geometry-select { 0% { opacity: 1; } 25% { opacity: 0; } 100% { opacity: 0; } }
+#triangle-1 { --phase: 0s; }
+#triangle-2 { --phase: -2.4s; }
+#triangle-3 { --phase: -1.2s; }
+#circle-3 { --phase: -.1s; }
+#circle-1 { --phase: -2.5s; }
+#circle-2 { --phase: -1.3s; }
+#square-2 { --phase: -.2s; }
+#square-3 { --phase: -2.6s; }
+#square-1 { --phase: -1.4s; }
+/* Hero fruits: original pixel contour stays while the solid interior fades. */
+.outline-fruit picture { position: absolute; inset: 0; pointer-events: none; }
+.outline-fruit .fruit-outline { z-index: 0; }
+.outline-fruit .fruit-solid { z-index: 1; opacity: 1; transition: opacity .22s ease; }
+.outline-fruit:hover img, .outline-fruit:focus img, .outline-fruit:active img { transform: none; }
+.outline-fruit:hover .fruit-solid, .outline-fruit:focus-visible .fruit-solid, .outline-fruit:active .fruit-solid { opacity: 0; }
+.outline-fruit:focus-visible { outline: 1px dashed var(--blue); outline-offset: 4px; }
+/* Rightward, seamless 3-fruit cycle. A duplicate sequence already exists in HTML. */
+.fruit-band .marquee-track { animation: fruit-right 2.7s linear infinite; }
+@keyframes fruit-right {
+  from { transform: translate(calc(-1 * var(--u) * var(--step) * 3), -50%); }
+  to { transform: translate(0, -50%); }
+}
+/* Chevron x positions stay fixed. Odd/even sprites move in opposite directions. */
+.arrow-band .marquee-track { animation: none; }
+.arrow-band .marquee-cell img { animation: arrow-bob 1.35s ease-in-out infinite; }
+.arrow-band .marquee-cell:nth-child(odd) { --arrow-dir: -1; }
+.arrow-band .marquee-cell:nth-child(even) { --arrow-dir: 1; }
+@keyframes arrow-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(var(--u) * 13 * var(--arrow-dir))); }
+}
+/* Credits: the phrase repeats without interruption, with a 3-space interval. */
+.credit-track { height: 100%; display: flex; align-items: center; width: max-content;
+  animation: credit-scroll 8s linear infinite; }
+.credit-copy { flex: 0 0 auto; height: 100%; padding-right: calc(var(--h) * var(--u) * 87.277 / 34); }
+.credit-copy img { display: block; height: 100%; width: auto; }
+@keyframes credit-scroll { from { transform: translateX(0); } to { transform: translateX(-20%); } }
+/* Pac-Man: row changes are instantaneous at the frame edges. All fruit timers
+   share the route's duration; the 3-second disappearance can cross a loop boundary. */
+#pacman { z-index: 2; animation: pac-route-desktop 9.6s linear infinite; }
+#pacman img { animation: none; }
+.arcade-fruit { animation: eaten-desktop 9.6s steps(1,end) infinite; animation-delay: var(--eat-delay); }
+.arcade-fruit:hover img { transform: none; }
+
+@keyframes pac-route-desktop {
+  0.000000% { left: calc(var(--u) * 21); top: calc(var(--u) * 171); transform: scaleX(1); animation-timing-function: linear; }
+  33.333233% { left: calc(var(--u) * 1161); top: calc(var(--u) * 171); transform: scaleX(1); animation-timing-function: steps(1,end); }
+  33.333333% { left: calc(var(--u) * 1161); top: calc(var(--u) * 343); transform: scaleX(-1); animation-timing-function: linear; }
+  66.666567% { left: calc(var(--u) * 21); top: calc(var(--u) * 343); transform: scaleX(-1); animation-timing-function: steps(1,end); }
+  66.666667% { left: calc(var(--u) * 21); top: calc(var(--u) * 543); transform: scaleX(1); animation-timing-function: linear; }
+  99.999900% { left: calc(var(--u) * 1161); top: calc(var(--u) * 543); transform: scaleX(1); animation-timing-function: steps(1,end); }
+  100% { left: calc(var(--u) * 1161); top: calc(var(--u) * 543); transform: scaleX(1); }
+}
+@keyframes eaten-desktop { 0% { opacity: 0; } 31.2500000000% { opacity: 1; } 100% { opacity: 1; } }
+
+#arcade-fruit-1 { --eat-delay: 0.127s; } /* touch at 0.127s */
+#arcade-fruit-2 { --eat-delay: 2.388s; } /* touch at 2.388s */
+#arcade-fruit-3 { --eat-delay: 4.041s; } /* touch at 4.041s */
+#arcade-fruit-4 { --eat-delay: 5.263s; } /* touch at 5.263s */
+#arcade-fruit-5 { --eat-delay: 3.337s; } /* touch at 3.337s */
+#arcade-fruit-6 { --eat-delay: 7.884s; } /* touch at 7.884s */
+
+@keyframes pac-route-tablet {
+  0.000000% { left: calc(var(--u) * 21); top: calc(var(--u) * 171); transform: scaleX(1); animation-timing-function: linear; }
+  33.333233% { left: calc(var(--u) * 915); top: calc(var(--u) * 171); transform: scaleX(1); animation-timing-function: steps(1,end); }
+  33.333333% { left: calc(var(--u) * 915); top: calc(var(--u) * 357); transform: scaleX(-1); animation-timing-function: linear; }
+  66.666567% { left: calc(var(--u) * 21); top: calc(var(--u) * 357); transform: scaleX(-1); animation-timing-function: steps(1,end); }
+  66.666667% { left: calc(var(--u) * 21); top: calc(var(--u) * 543); transform: scaleX(1); animation-timing-function: linear; }
+  99.999900% { left: calc(var(--u) * 915); top: calc(var(--u) * 543); transform: scaleX(1); animation-timing-function: steps(1,end); }
+  100% { left: calc(var(--u) * 915); top: calc(var(--u) * 543); transform: scaleX(1); }
+}
+@keyframes eaten-tablet { 0% { opacity: 0; } 33.3333333333% { opacity: 1; } 100% { opacity: 1; } }
+
+@media (max-width: 1100px) {
+  #pacman { animation-name: pac-route-tablet; animation-duration: 9s; }
+.arcade-fruit { animation-name: eaten-tablet; animation-duration: 9s; }
+  #arcade-fruit-1 { --eat-delay: 0.088s; } /* touch at 0.088s */
+  #arcade-fruit-2 { --eat-delay: 2.196s; } /* touch at 2.196s */
+  #arcade-fruit-3 { --eat-delay: 3.807s; } /* touch at 3.807s */
+  #arcade-fruit-4 { --eat-delay: 4.964s; } /* touch at 4.964s */
+  #arcade-fruit-5 { --eat-delay: 3.000s; } /* touch at 3.000s */
+  #arcade-fruit-6 { --eat-delay: 7.364s; } /* touch at 7.364s */
+}
+
+@keyframes pac-route-mobile {
+  0.000000% { left: calc(var(--u) * 11); top: calc(var(--u) * 103); transform: scaleX(1); animation-timing-function: linear; }
+  24.999900% { left: calc(var(--u) * 319); top: calc(var(--u) * 103); transform: scaleX(1); animation-timing-function: steps(1,end); }
+  25.000000% { left: calc(var(--u) * 319); top: calc(var(--u) * 228); transform: scaleX(-1); animation-timing-function: linear; }
+  49.999900% { left: calc(var(--u) * 11); top: calc(var(--u) * 228); transform: scaleX(-1); animation-timing-function: steps(1,end); }
+  50.000000% { left: calc(var(--u) * 11); top: calc(var(--u) * 375); transform: scaleX(1); animation-timing-function: linear; }
+  74.999900% { left: calc(var(--u) * 319); top: calc(var(--u) * 375); transform: scaleX(1); animation-timing-function: steps(1,end); }
+  75.000000% { left: calc(var(--u) * 319); top: calc(var(--u) * 526); transform: scaleX(-1); animation-timing-function: linear; }
+  99.999900% { left: calc(var(--u) * 11); top: calc(var(--u) * 526); transform: scaleX(-1); animation-timing-function: steps(1,end); }
+  100% { left: calc(var(--u) * 11); top: calc(var(--u) * 526); transform: scaleX(-1); }
+}
+@keyframes eaten-mobile { 0% { opacity: 0; } 34.0909090909% { opacity: 1; } 100% { opacity: 1; } }
+
+@media (max-width: 640px) {
+  #pacman { animation-name: pac-route-mobile; animation-duration: 8.8s; }
+.arcade-fruit { animation-name: eaten-mobile; animation-duration: 8.8s; }
+  #arcade-fruit-1 { --eat-delay: 0.000s; } /* touch at 0.000s */
+  #arcade-fruit-2 { --eat-delay: 1.572s; } /* touch at 1.572s */
+  #arcade-fruit-3 { --eat-delay: 2.707s; } /* touch at 2.707s */
+  #arcade-fruit-4 { --eat-delay: 4.400s; } /* touch at 4.400s */
+  #arcade-fruit-5 { --eat-delay: 6.043s; } /* touch at 6.043s */
+  #arcade-fruit-6 { --eat-delay: 6.750s; } /* touch at 6.750s */
+}
+
+
+/* Word labels: stepped drift + glitchy lag-computer flicker. */
+.word { transform-origin: left top; animation: word-drift 7.2s steps(1,end) infinite; will-change: transform; }
+.word img { will-change: transform, opacity, filter; animation: word-flicker 3.4s steps(1,end) infinite; }
+#word-apple-1, #word-apple-2 { animation-delay: -0.2s; }
+#word-pear-1, #word-pear-2 { animation-delay: -2.1s; }
+#word-fig-1, #word-fig-2 { animation-delay: -4.0s; }
+#word-apple-1 img, #word-apple-2 img { animation-delay: -0.35s; }
+#word-pear-1 img, #word-pear-2 img { animation-delay: -1.2s; }
+#word-fig-1 img, #word-fig-2 img { animation-delay: -2.25s; }
+@keyframes word-drift {
+  0%   { transform: translate(0, 0); }
+  10%  { transform: translate(calc(var(--u) * 4), 0); }
+  20%  { transform: translate(calc(var(--u) * 8), calc(var(--u) * -3)); }
+  30%  { transform: translate(calc(var(--u) * 6), calc(var(--u) * -7)); }
+  40%  { transform: translate(0, calc(var(--u) * -5)); }
+  50%  { transform: translate(calc(var(--u) * -5), calc(var(--u) * 1)); }
+  60%  { transform: translate(calc(var(--u) * -8), calc(var(--u) * 4)); }
+  70%  { transform: translate(calc(var(--u) * -4), calc(var(--u) * 8)); }
+  80%  { transform: translate(calc(var(--u) * 2), calc(var(--u) * 5)); }
+  90%  { transform: translate(calc(var(--u) * 6), calc(var(--u) * 1)); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes word-flicker {
+  0%, 6%, 12%, 18%, 27%, 36%, 46%, 58%, 72%, 83%, 100% { opacity: 1; transform: translate(0,0); filter: none; }
+  7%  { opacity: .25; transform: translate(calc(var(--u) * 3), 0); filter: drop-shadow(calc(var(--u) * -2) 0 0 var(--blue)); }
+  8%  { opacity: 0; }
+  9%  { opacity: .85; transform: translate(calc(var(--u) * -2), calc(var(--u) * 1)); filter: drop-shadow(calc(var(--u) * 2) 0 0 var(--mint)); }
+  19% { opacity: .5; transform: translate(calc(var(--u) * 5), calc(var(--u) * -1)); filter: drop-shadow(calc(var(--u) * -2) 0 0 var(--lilac)); }
+  20% { opacity: 1; transform: translate(0,0); }
+  28% { opacity: 0; }
+  29% { opacity: 1; transform: translate(calc(var(--u) * -4), calc(var(--u) * 2)); }
+  37% { opacity: .35; transform: translate(calc(var(--u) * 2), calc(var(--u) * -2)); filter: drop-shadow(calc(var(--u) * 2) 0 0 var(--blue)); }
+  47% { opacity: .8; transform: translate(calc(var(--u) * -3), 0); filter: drop-shadow(calc(var(--u) * -2) 0 0 var(--mint)); }
+  59% { opacity: 0; }
+  60% { opacity: .9; transform: translate(calc(var(--u) * 4), calc(var(--u) * 1)); }
+  73% { opacity: .25; transform: translate(calc(var(--u) * -5), calc(var(--u) * -1)); filter: drop-shadow(calc(var(--u) * 2) 0 0 var(--lilac)); }
+  84% { opacity: 0; }
+  85% { opacity: 1; transform: translate(0,0); filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .word, .word img { animation: none !important; transform: none !important; opacity: 1 !important; filter: none !important; }
+
+
+  .geometry .geometry-fill { opacity: 0; }
+  .arcade-fruit { opacity: 1; }
+}
+
+/* ANIMATION 3.2: fixed-position pixel tiles; only opacity changes. */
+#produce-big-apple { --apple-src: url("assets/large-apple.svg"); }
+#hero-big-apple { --apple-src: url("assets/large-apple-mobile.svg"); }
+.assembled-apple { overflow: hidden; }
+.assembled-apple .pixel-apple-base { display:block; width:100%; height:100%; object-fit:fill; opacity:1; transform:none; }
+.pixel-apple-grid { display:none; }
+@supports (animation-name: pixel-assemble-0) and (display: grid) {
+  .assembled-apple .pixel-apple-base { opacity:0; }
+  .pixel-apple-grid { position:absolute; inset:0; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); grid-template-rows:repeat(8,minmax(0,1fr)); pointer-events:none; }
+  .apple-pixel { transform:none; display:block; min-width:0; min-height:0; background-image:var(--apple-src); background-repeat:no-repeat; background-size:800% 800%; background-position:var(--bx) var(--by); animation-duration:3.8s; animation-timing-function:steps(1,end); animation-iteration-count:infinite; }
+  .apple-pixel.anchor-pixel { animation-name:pixel-anchor; }
+  .apple-pixel[style$="--group:0"]:not(.anchor-pixel) { animation-name:pixel-assemble-0; }
+  @keyframes pixel-assemble-0 {
+    0% {opacity:0;}
+    5.00% {opacity:1;}
+    7.00%,67.00% {opacity:1;}
+    69.00% {opacity:1;}
+    74.00%,100% {opacity:0;}
+  }
+  .apple-pixel[style$="--group:1"]:not(.anchor-pixel) { animation-name:pixel-assemble-1; }
+  @keyframes pixel-assemble-1 {
+    0% {opacity:0;}
+    7.60% {opacity:1;}
+    9.60%,74.80% {opacity:1;}
+    76.80% {opacity:1;}
+    81.80%,100% {opacity:0;}
+  }
+  .apple-pixel[style$="--group:2"]:not(.anchor-pixel) { animation-name:pixel-assemble-2; }
+  @keyframes pixel-assemble-2 {
+    0% {opacity:0;}
+    10.20% {opacity:1;}
+    12.20%,82.60% {opacity:1;}
+    84.60% {opacity:1;}
+    89.60%,100% {opacity:0;}
+  }
+  .apple-pixel[style$="--group:3"]:not(.anchor-pixel) { animation-name:pixel-assemble-3; }
+  @keyframes pixel-assemble-3 {
+    0% {opacity:0;}
+    12.80% {opacity:1;}
+    14.80%,69.60% {opacity:1;}
+    71.60% {opacity:1;}
+    76.60%,100% {opacity:0;}
+  }
+  .apple-pixel[style$="--group:4"]:not(.anchor-pixel) { animation-name:pixel-assemble-4; }
+  @keyframes pixel-assemble-4 {
+    0% {opacity:0;}
+    15.40% {opacity:1;}
+    17.40%,77.40% {opacity:1;}
+    79.40% {opacity:1;}
+    84.40%,100% {opacity:0;}
+  }
+  .apple-pixel[style$="--group:5"]:not(.anchor-pixel) { animation-name:pixel-assemble-5; }
+  @keyframes pixel-assemble-5 {
+    0% {opacity:0;}
+    18.00% {opacity:1;}
+    20.00%,85.20% {opacity:1;}
+    87.20% {opacity:1;}
+    92.20%,100% {opacity:0;}
+  }
+  .apple-pixel[style$="--group:6"]:not(.anchor-pixel) { animation-name:pixel-assemble-6; }
+  @keyframes pixel-assemble-6 {
+    0% {opacity:0;}
+    20.60% {opacity:1;}
+    22.60%,72.20% {opacity:1;}
+    74.20% {opacity:1;}
+    79.20%,100% {opacity:0;}
+  }
+  .apple-pixel[style$="--group:7"]:not(.anchor-pixel) { animation-name:pixel-assemble-7; }
+  @keyframes pixel-assemble-7 {
+    0% {opacity:0;}
+    23.20% {opacity:1;}
+    25.20%,80.00% {opacity:1;}
+    82.00% {opacity:1;}
+    87.00%,100% {opacity:0;}
+  }
+  @keyframes pixel-anchor { 0%,100% {opacity:1;} }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assembled-apple .pixel-apple-base {opacity:1 !important; transform:none !important;}
+  .pixel-apple-grid {display:none !important;}
+}
+
+/* ANIMATION 6.0 — Pac-Man closes his mouth for 0.4s at each fruit collision. */
+#pacman .pacman-open, #pacman .pacman-closed { position: absolute; inset: 0; width: 100%; height: 100%; }
+#pacman .pacman-closed { opacity: 0; }
+#pacman .pacman-open { animation: bite-open-desktop 9.6s steps(1,end) infinite; }
+#pacman .pacman-closed { animation: bite-closed-desktop 9.6s steps(1,end) infinite; }
+@keyframes bite-open-desktop {
+  0.000000000% { opacity: 1; }
+  1.322916667% { opacity: 0; }
+  5.489583333% { opacity: 1; }
+  24.875000000% { opacity: 0; }
+  29.041666667% { opacity: 1; }
+  34.760416667% { opacity: 0; }
+  38.927083333% { opacity: 1; }
+  42.093750000% { opacity: 0; }
+  46.260416667% { opacity: 1; }
+  54.822916667% { opacity: 0; }
+  58.989583333% { opacity: 1; }
+  82.125000000% { opacity: 0; }
+  86.291666667% { opacity: 1; }
+  100.000000000% { opacity: 1; }
+}
+@keyframes bite-closed-desktop {
+  0.000000000% { opacity: 0; }
+  1.322916667% { opacity: 1; }
+  5.489583333% { opacity: 0; }
+  24.875000000% { opacity: 1; }
+  29.041666667% { opacity: 0; }
+  34.760416667% { opacity: 1; }
+  38.927083333% { opacity: 0; }
+  42.093750000% { opacity: 1; }
+  46.260416667% { opacity: 0; }
+  54.822916667% { opacity: 1; }
+  58.989583333% { opacity: 0; }
+  82.125000000% { opacity: 1; }
+  86.291666667% { opacity: 0; }
+  100.000000000% { opacity: 0; }
+}
+@keyframes bite-open-tablet {
+  0.000000000% { opacity: 1; }
+  0.977777778% { opacity: 0; }
+  5.422222222% { opacity: 1; }
+  24.400000000% { opacity: 0; }
+  28.844444444% { opacity: 1; }
+  33.333333333% { opacity: 0; }
+  37.777777778% { opacity: 1; }
+  42.300000000% { opacity: 0; }
+  46.744444444% { opacity: 1; }
+  55.155555556% { opacity: 0; }
+  59.600000000% { opacity: 1; }
+  81.822222222% { opacity: 0; }
+  86.266666667% { opacity: 1; }
+  100.000000000% { opacity: 1; }
+}
+@keyframes bite-closed-tablet {
+  0.000000000% { opacity: 0; }
+  0.977777778% { opacity: 1; }
+  5.422222222% { opacity: 0; }
+  24.400000000% { opacity: 1; }
+  28.844444444% { opacity: 0; }
+  33.333333333% { opacity: 1; }
+  37.777777778% { opacity: 0; }
+  42.300000000% { opacity: 1; }
+  46.744444444% { opacity: 0; }
+  55.155555556% { opacity: 1; }
+  59.600000000% { opacity: 0; }
+  81.822222222% { opacity: 1; }
+  86.266666667% { opacity: 0; }
+  100.000000000% { opacity: 0; }
+}
+@media (max-width: 1100px) {
+  #pacman .pacman-open { animation-name: bite-open-tablet; animation-duration: 9s; }
+  #pacman .pacman-closed { animation-name: bite-closed-tablet; animation-duration: 9s; }
+}
+@keyframes bite-open-mobile {
+  0.000000000% { opacity: 0; }
+  4.545454545% { opacity: 1; }
+  17.863636364% { opacity: 0; }
+  22.409090909% { opacity: 1; }
+  30.761363636% { opacity: 0; }
+  35.306818182% { opacity: 1; }
+  50.000000000% { opacity: 0; }
+  54.545454545% { opacity: 1; }
+  68.670454545% { opacity: 0; }
+  73.215909091% { opacity: 1; }
+  76.704545455% { opacity: 0; }
+  81.250000000% { opacity: 1; }
+  100.000000000% { opacity: 1; }
+}
+@keyframes bite-closed-mobile {
+  0.000000000% { opacity: 1; }
+  4.545454545% { opacity: 0; }
+  17.863636364% { opacity: 1; }
+  22.409090909% { opacity: 0; }
+  30.761363636% { opacity: 1; }
+  35.306818182% { opacity: 0; }
+  50.000000000% { opacity: 1; }
+  54.545454545% { opacity: 0; }
+  68.670454545% { opacity: 1; }
+  73.215909091% { opacity: 0; }
+  76.704545455% { opacity: 1; }
+  81.250000000% { opacity: 0; }
+  100.000000000% { opacity: 0; }
+}
+@media (max-width: 640px) {
+  #pacman .pacman-open { animation-name: bite-open-mobile; animation-duration: 8.8s; }
+  #pacman .pacman-closed { animation-name: bite-closed-mobile; animation-duration: 8.8s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pacman .pacman-open { animation: none !important; opacity: 1; }
+  #pacman .pacman-closed { animation: none !important; opacity: 0; }
+}
+
+
+/* V8 — отдельные буквы COSMO. Исходные векторные контуры Figma сохранены. */
+#brand-cosmo .cosmo-letters { display: block; width: 100%; height: auto; }
+.cosmo-letter {
+  fill: var(--lilac);
+  animation: cosmo-color 11s ease-in-out infinite;
+}
+/* Независимые длительности и фазы создают нерегулярную смену цветов. */
+.cosmo-letter:nth-child(1) { animation-duration: 11.3s; animation-delay: -1.2s; }
+.cosmo-letter:nth-child(2) { animation-duration: 14.1s; animation-delay: -8.4s; }
+.cosmo-letter:nth-child(3) { animation-duration: 12.7s; animation-delay: -4.7s; animation-name: cosmo-color-reverse; }
+.cosmo-letter:nth-child(4) { animation-duration: 16.9s; animation-delay: -2.6s; }
+.cosmo-letter:nth-child(5) { animation-duration: 13.9s; animation-delay: -10.1s; animation-name: cosmo-color-reverse; }
+@keyframes cosmo-color {
+  0%, 20%, 45%, 70%, 100% { fill: var(--lilac); }
+  28%, 36% { fill: var(--blue); }
+  55%, 61% { fill: var(--mint); }
+}
+@keyframes cosmo-color-reverse {
+  0%, 18%, 44%, 73%, 100% { fill: var(--lilac); }
+  27%, 35% { fill: var(--mint); }
+  55%, 64% { fill: var(--blue); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cosmo-letter { animation: none !important; fill: var(--lilac); }
+}
